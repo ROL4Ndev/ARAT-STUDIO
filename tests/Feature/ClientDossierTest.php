@@ -50,7 +50,9 @@ class ClientDossierTest extends TestCase
     {
         $this->post('/acceder-expediente', ['code' => 'SOL-INEXISTENTE', 'email' => 'nadie@example.test'])->assertRedirect()->assertSessionHas('status');
         $this->assertSame(0, ClientAccessToken::count());
-        $this->post('/acceder-expediente', ['code' => $this->r->code, 'email' => $this->r->client_email])->assertRedirect();
+        $this->post('/acceder-expediente', ['code' => (string) $this->r->id, 'email' => 'otro@example.test'])->assertRedirect();
+        $this->assertSame(0, ClientAccessToken::count());
+        $this->post('/acceder-expediente', ['code' => (string) $this->r->id, 'email' => $this->r->client_email])->assertRedirect();
         $raw = $this->sendAccess();
         $token = ClientAccessToken::first();
         $this->assertSame(hash('sha256', $raw), $token->getRawOriginal('token_hash'));
@@ -58,7 +60,7 @@ class ClientDossierTest extends TestCase
         $this->get(route('client.access.form', $raw))->assertOk()->assertHeader('Referrer-Policy', 'no-referrer');
         $this->assertNull($token->fresh()->consumed_at);
         $this->post(route('client.access.consume', $raw))->assertRedirect(route('client.dossier'));
-        $this->get('/mi-solicitud')->assertOk()->assertSee($this->r->code);
+        $this->get('/mi-solicitud')->assertOk()->assertSeeText('Expediente '.$this->r->id)->assertDontSeeText($this->r->code);
         $this->post(route('client.access.consume', $raw))->assertForbidden();
     }
 
@@ -71,6 +73,25 @@ class ClientDossierTest extends TestCase
         $this->get('/mi-solicitud')->assertForbidden();
     }
 
+    public function test_existing_codes_still_open_the_same_dossier_with_numbered_history(): void
+    {
+        $this->approve($this->r, $this->manager);
+        $quote = $this->emit($this->draft($this->r, $this->manager), $this->manager);
+        $legacy = 'Cotización '.$quote->code.' versión 1 emitida.';
+        $this->r->histories()->create([
+            'action' => 'emision_cotizacion', 'previous_status' => 'aprobado', 'new_status' => 'aprobado',
+            'is_public' => true, 'observation' => $legacy,
+        ]);
+        $this->withSession(['project_confirmation' => $this->r->code])->get(route('service-requests.confirmation'))
+            ->assertOk()->assertSeeText('Tu número de expediente es '.$this->r->id)->assertDontSeeText($this->r->code);
+        $this->post(route('client.access.request'), ['code' => $this->r->code, 'email' => $this->r->client_email])->assertRedirect();
+        $this->post(route('client.access.consume', $this->sendAccess()))->assertRedirect(route('client.dossier'));
+        $this->get(route('client.dossier'))->assertOk()->assertSeeText('Cotización '.$quote->id.' versión 1 emitida.')
+            ->assertDontSeeText($quote->code);
+        $this->get('/mi-solicitud/cotizaciones/'.$quote->code.'/pdf')->assertDownload('cotizacion-'.$quote->id.'.pdf');
+        $this->assertDatabaseHas('service_request_histories', ['observation' => $legacy]);
+    }
+
     public function test_client_cannot_read_other_file_quote_or_internal_notes(): void
     {
         $this->approve($this->r, $this->manager);
@@ -80,7 +101,7 @@ class ClientDossierTest extends TestCase
         $foreign = $this->emit($this->draft($other, $this->manager), $this->manager);
         $this->r->histories()->create(['action' => 'note', 'previous_status' => 'aprobado', 'new_status' => 'aprobado', 'is_public' => false, 'observation' => 'NOTA_INTERNA_NO_PUBLICA']);
         [$g,$raw] = $this->clientGrant($this->r);
-        $this->withSession(['client_grant' => $raw])->get('/mi-solicitud')->assertOk()->assertDontSee('NOTA_INTERNA_NO_PUBLICA')->assertSee($own->code)->assertDontSee($foreign->code);
+        $this->withSession(['client_grant' => $raw])->get('/mi-solicitud')->assertOk()->assertDontSee('NOTA_INTERNA_NO_PUBLICA')->assertSeeText('Cotización '.$own->id.' · versión')->assertDontSeeText($own->code)->assertDontSee($foreign->code);
         $this->get(route('client.quotations.download', $foreign))->assertForbidden();
         $this->get(route('client.quotations.download', $own))->assertOk()->assertDownload();
     }

@@ -34,6 +34,12 @@ class ServiceRequest extends BusinessModel
         return 'code';
     }
 
+    public function displayQuotationReferences(?string $text): string
+    {
+        // Los eventos históricos conservan el código con el que se registraron.
+        return strtr($text ?? '', $this->quotations->pluck('id', 'code')->all());
+    }
+
     public function histories(): HasMany
     {
         return $this->hasMany(ServiceRequestHistory::class);

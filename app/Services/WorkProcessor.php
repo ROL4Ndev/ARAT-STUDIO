@@ -120,7 +120,7 @@ class WorkProcessor
             $before = $locked->toArray();
             $locked->update(['status' => 'emitida', 'pdf_status' => 'ready', 'pdf_path' => $path, 'pdf_hash' => $w->result['sha256'], 'issued_at' => $issued, 'expires_at' => $issued->addDays(15), 'lock_version' => $locked->lock_version + 1, 'technical_error' => null]);
             $r->update(['current_quotation_id' => $locked->id, 'lock_version' => $r->lock_version + 1]);
-            $r->histories()->create(['action' => 'emision_cotizacion', 'previous_status' => 'aprobado', 'new_status' => 'aprobado', 'is_public' => true, 'observation' => 'Cotización '.$locked->code.' versión '.$locked->version.' emitida.']);
+            $r->histories()->create(['action' => 'emision_cotizacion', 'previous_status' => 'aprobado', 'new_status' => 'aprobado', 'is_public' => true, 'quotation_id' => $locked->id, 'observation' => 'Cotización '.$locked->id.' versión '.$locked->version.' emitida.']);
             $this->audit->record($locked, 'quotation_issued', 'PDF privado listo', $before, $locked->toArray());
             $this->notifications->queue('quotation', $locked->id, $locked->client_snapshot['email']);
             $w->status = 'done';
@@ -151,21 +151,21 @@ class WorkProcessor
             $body = 'Verifica tu correo para acceder únicamente a tu solicitud.';
         } elseif ($n->kind === 'received') {
             $r = ServiceRequest::findOrFail($n->resource_id);
-            $heading = 'Solicitud recibida '.$r->code;
+            $heading = 'Solicitud recibida '.$r->id;
             $body = 'Registramos tu solicitud. El equipo evaluará el proyecto. Puedes solicitar acceso desde la página Acceder a mi expediente.';
         } elseif ($n->kind === 'observed') {
             $revision = RequestRevision::findOrFail($n->resource_id);
             $r = ServiceRequest::findOrFail($revision->service_request_id);
-            $heading = 'Información adicional requerida '.$r->code;
+            $heading = 'Información adicional requerida '.$r->id;
             $body = 'Hay una observación pública en tu expediente. Solicita acceso verificado para consultar y corregir.';
         } elseif ($n->kind === 'corrected') {
             $revision = RequestRevision::findOrFail($n->resource_id);
             $r = ServiceRequest::findOrFail($revision->service_request_id);
-            $heading = 'Corrección recibida del expediente '.$r->code;
+            $heading = 'Corrección recibida del expediente '.$r->id;
             $body = 'El cliente presentó una revisión validada. La solicitud volvió a evaluación.';
         } else {
             $q = Quotation::findOrFail($n->resource_id);
-            $heading = 'Cotización disponible '.$q->code;
+            $heading = 'Cotización disponible '.$q->id;
             $body = 'La propuesta está disponible en tu expediente verificado. No es una firma digital certificada.';
         }
         $attempt = DB::transaction(function () use ($work, $n) {

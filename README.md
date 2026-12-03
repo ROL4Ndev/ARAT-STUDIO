@@ -7,7 +7,7 @@ Interfaz en español, moneda PEN y zona horaria America/Lima.
 
 El expediente incorpora entregables versionados después de una cotización
 aceptada, con revisión y conformidad del cliente. El cierre comercial se conserva.
-[Guía de la tercera presentación, escenarios y evidencias](docs/tercera-presentacion/README.md).
+[Guía de exposición final para los cuatro integrantes, arranque y ensayo en MariaDB](GUIA_EXPOSICION.md).
 
 ## Preparar la terminal en Windows
 
@@ -108,8 +108,7 @@ solo uso; abrirlo en otra sesión sin cuenta interna. No publicar logs ni enlace
 
 ## Demostración y trabajos
 
-La base `arat_studios` contiene 15 solicitudes ficticias del lote `arat-2026-v1` y
-una solicitud de origen dudoso conservada. Las cuatro cuentas del equipo mantienen
+En la revisión de noviembre se documentaron en `arat_studios` 15 solicitudes ficticias del lote `arat-2026-v1` y una solicitud de origen dudoso conservada. Las cuatro cuentas del equipo mantienen
 sus datos originales. Los nombres y necesidades del lote son ficticios: no son
 clientes, encargos ni ingresos reales. Sus correos usan example.com y el teléfono
 no es enrutable. Los avisos de preparación se procesaron con transporte `array`.
@@ -151,7 +150,7 @@ PHPUnit exige SQLite `:memory:` y aísla también correo, sesión, caché y mant
 La integración crea una base nueva `arat_concurrency_*` y archivos privados
 separados; requiere permiso de creación. Nunca reinicia `arat_studios`.
 
-La revisión de navegador usa `tools/preview/bootstrap.php`, SQLite y cuentas
+El ensayo final de navegador usa `tools/preview/ensayo-final.mjs`, Chrome y MariaDB en el puerto 3317. La revisión histórica de navegador usa `tools/preview/bootstrap.php`, SQLite y cuentas
 efímeras. No ejecuta altas ni decisiones de prueba sobre la demostración local.
 Los scripts de `tools/maintenance` documentan la intervención acotada de esta
 instalación: no forman parte del arranque ni se deben repetir como seeders.

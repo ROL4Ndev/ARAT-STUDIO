@@ -13,9 +13,9 @@ use App\Models\ServiceRequest;
 use App\Models\WorkIntent;
 use App\Services\AuditService;
 use App\Services\IssueQuotationService;
+use App\Services\QuotationPdfService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class QuotationController extends Controller
 {
@@ -52,15 +52,12 @@ class QuotationController extends Controller
         return view('commercial.quotation', compact('quotation', 'intent', 'notices'));
     }
 
-    public function download(Quotation $quotation)
+    public function download(Quotation $quotation, QuotationPdfService $pdf)
     {
         Gate::authorize('view', $quotation);
         abort_unless($quotation->pdf_status === 'ready' && $quotation->pdf_path && $quotation->issued_at, 409, 'Esta versión todavía no tiene PDF emitido.');
-        $disk = Storage::disk('commercial');
-        abort_unless($disk->exists($quotation->pdf_path), 404, 'PDF no disponible.');
-        abort_if($quotation->pdf_hash && ! hash_equals($quotation->pdf_hash, hash_file('sha256', $disk->path($quotation->pdf_path))), 409, 'El documento no está disponible para descarga. Contacta al estudio.');
 
-        return $disk->download($quotation->pdf_path, $quotation->code.'.pdf', ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return $pdf->download($quotation);
     }
 
     public function retryNotice(QuotationActionRequest $request, NotificationRecord $notice)

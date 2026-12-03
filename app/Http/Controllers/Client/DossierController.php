@@ -14,6 +14,7 @@ use App\Services\ClientAccessService;
 use App\Services\ClientResponseService;
 use App\Services\ClientRevisionService;
 use App\Services\CommercialWorkflowService;
+use App\Services\QuotationPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -69,14 +70,11 @@ class DossierController extends Controller
         return back()->with('status', 'Se preparó la verificación del nuevo correo. El correo actual no cambia hasta confirmar el enlace desde esta sesión.');
     }
 
-    public function quotation(Request $request, Quotation $quotation)
+    public function quotation(Request $request, Quotation $quotation, QuotationPdfService $pdf)
     {
         abort_unless(app(QuotationPolicy::class)->clientView($request->attributes->get('clientGrant'), $quotation), 403);
-        $disk = Storage::disk('commercial');
-        abort_unless($disk->exists($quotation->pdf_path), 404, 'PDF no disponible.');
-        abort_if($quotation->pdf_hash && ! hash_equals($quotation->pdf_hash, hash_file('sha256', $disk->path($quotation->pdf_path))), 409, 'El documento no está disponible para descarga. Contacta al estudio.');
 
-        return $disk->download($quotation->pdf_path, $quotation->code.'.pdf', ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return $pdf->download($quotation);
     }
 
     public function file(Request $request, RequestFile $file)

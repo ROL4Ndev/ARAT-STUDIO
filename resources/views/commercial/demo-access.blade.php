@@ -6,16 +6,17 @@
     <section class="workspace-view" aria-labelledby="demo-access-title">
         <header class="workspace-hero">
             <div class="container">
-                <a href="{{ route('commercial.requests.show', $serviceRequest) }}">Volver al expediente {{ $serviceRequest->code }}</a>
+                <a href="{{ route('commercial.requests.show', $serviceRequest) }}">Volver al expediente {{ $serviceRequest->id }}</a>
                 <h1 id="demo-access-title">Acceso de cliente para demostración</h1>
             </div>
         </header>
         <div class="workspace-content">
             <div class="container">
                 <section class="workspace-card">
-                    <p>Copia este enlace y ábrelo en una ventana de incógnito</p>
+                    <p>Haz clic derecho en el enlace y elige «Abrir en ventana de incógnito».</p>
                     <p>Abrir otra pestaña normal comparte la sesión interna y no sirve.</p>
                     @if (is_string($demoUrl))
+                        <p><a href="{{ $demoUrl }}" rel="noreferrer">Acceso temporal del cliente</a></p>
                         <label class="form-label" for="demo-access-link">Enlace temporal (válido 15 minutos y de un solo uso)</label>
                         <div class="d-flex flex-wrap gap-2">
                             <input id="demo-access-link" class="form-control" type="text" value="{{ $demoUrl }}" readonly>

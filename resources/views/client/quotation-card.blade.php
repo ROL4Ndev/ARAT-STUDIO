@@ -1,7 +1,7 @@
 @php($isCurrent = $dossier->current_quotation_id === $quotation->id)
 <article class="quotation-card {{ $isCurrent ? 'quotation-card--current' : '' }}">
     <p class="section-label">{{ $isCurrent ? 'Propuesta actual del expediente' : 'Documento conservado · versión anterior' }}</p>
-    <h3>{{ $quotation->code }} · versión {{ $quotation->version }}</h3>
+    <h3>Cotización {{ $quotation->id }} · versión {{ $quotation->version }}</h3>
     @include('shared.status-label', ['value' => $quotation->isExpired() && $quotation->status === 'emitida' ? 'vencida' : $quotation->status])
     <span class="form-text">{{ $isCurrent ? 'Versión actual' : 'Versión anterior' }}</span>
     <strong class="quotation-amount">PEN {{ number_format((float) $quotation->official_amount, 2, '.', ',') }}</strong>

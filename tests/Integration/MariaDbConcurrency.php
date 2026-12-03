@@ -152,11 +152,12 @@ if (($argv[1] ?? '') !== '--run') {
     exit(1);
 }
 
-$source = DB::connection()->getDatabaseName();
-requireTrue($source === 'arat_studios', 'La conexión de origen no es la esperada.');
+$source = DB::selectOne('SELECT DATABASE() AS db')->db;
+requireTrue(app()->environment('local') && in_array($source, ['arat_studios', 'arat_ensayo_final'], true), 'La conexión de origen no es la esperada.');
 $database = 'arat_concurrency_'.gmdate('Ymd_His');
 DB::statement('CREATE DATABASE `'.$database.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 isolated($database);
+requireTrue(DB::selectOne('SELECT DATABASE() AS db')->db === $database, 'Base aislada inesperada.');
 Artisan::call('migrate', ['--force' => true]);
 $fixtures = new class
 {

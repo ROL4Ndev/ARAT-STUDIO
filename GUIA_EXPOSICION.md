@@ -1,155 +1,82 @@
-# Guía de exposición — ARAT STUDIO
+# Sustentación de ARAT STUDIO · 12 minutos
 
-## Preparación previa
+Rolando coordina el ensayo. Usen dos ventanas de Chrome, una normal para el equipo y otra de incógnito para el cliente. Dejen abiertos el editor, la terminal y los dos PDF de ejemplo indicados abajo.
 
-- MySQL activo en XAMPP; `php -v` debe mostrar PHP 8.5 y `php --ini` el INI
-  correcto. Límites documentales: 50M/64M; no cambiar PHP de XAMPP.
-- Aplicar `php artisan migrate` sin reiniciar datos y comprobar
-  `php artisan migrate:status`. Conservar respaldo y credenciales existentes.
-- Abrir `php artisan serve`, `php artisan queue:work --tries=1 --timeout=180`
-  y `php artisan schedule:work` en terminales separadas.
-- Disponer de admin y gestor. Si faltan, ejecutar `php artisan usuarios:crear-interno`
-  de forma interactiva; cada persona introduce su contraseña, sin claves fijas.
-- Revisar `/`, `/proyectos`, portadas, enlaces y descarga de un PDF autorizado.
-  Para nuevas portadas, comprobar que `public/storage` apunte al
-  `storage/app/public` de este checkout. Un enlace heredado de otra carpeta
-  puede existir y aun así devolver 404. Departamento MR usa ahora el original
-  `img/Departamento MR/1.webp`; no requiere pasar por `/storage/`.
-- Tener un PDF pequeño sin datos reales. En este equipo se usó
-  `storage/framework/testing/verification-input.pdf` (artefacto local ignorado);
-  en otro equipo puede imprimirse una hoja ficticia como PDF.
-- Usar dos perfiles/ventanas independientes: sesión interna y cliente verificado.
-  `MAIL_MAILER=log` simula mensajes; el operador consulta el enlace localmente
-  sin proyectar logs, tokens ni credenciales. Configurar APP_URL con el servidor
-  que realmente se utilizará también para worker y scheduler.
-- Para preparar la exposición localmente, establecer `APP_ENV=local` y
-  `CLIENT_ACCESS_DEMO_ENABLED=true` en `.env`, ejecutar
-  `php artisan config:clear` si se había cacheado la configuración e iniciar
-  sesión como personal autorizado. En el detalle de un expediente asignado
-  aparece **Preparar acceso de cliente para demostración**. El enlace temporal
-  se muestra solo en su pantalla privada; copiarlo y abrirlo en una ventana de
-  incógnito, no en otra pestaña del perfil interno. No requiere worker ni envía
-  correo. La opción viene desactivada por defecto y fuera de `local` responde
-  404 incluso si se activa la variable.
+## Arranque desde la raíz en Windows
 
-## Recorrido de 12 minutos
+En una terminal, inicien la instancia privada de MariaDB de XAMPP y esperen **ready for connections** en el puerto **3317**.
 
-| Minutos | Demostración |
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo.ps1 Base
+```
+
+En una segunda terminal, preparen el ensayo y arranquen Laravel con PHP 8.5 de Herd.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo.ps1 Preparar
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo.ps1 Servir
+```
+
+Abran **http://127.0.0.1:8017**. Si el servidor ya está activo, entren directamente. En un arranque posterior basta con **Base** y **Servir**. Ambos se detienen con Ctrl+C en sus terminales.
+
+**Preparar** comprueba el directorio real de MariaDB y el resultado de `SELECT DATABASE()` antes de migrar. Debe indicar **arat_ensayo_final**. Reutiliza `demo:prepare` y `demo:deliverables`, imprime el número del expediente aceptado de reserva y conserva el lote al repetir. Usa correo simulado y archivos privados de ensayo. Las cuentas **Ensayo admin** y **Ensayo gestor** tienen credenciales locales en `storage/app/private/ensayo-final/cuentas.json`. Consúltenlas fuera de la proyección.
+
+## Rolando Sanchez · del registro a la aceptación · 5 min
+
+1. En incógnito, **Solicitar proyecto**. Usar Valeria del Ensayo, `valeria@example.test`, teléfono `999000123`, Lima, Modelado BIM, Vivienda, 80 m² y LOD 300. Describir una vivienda de dos dormitorios con planos acotados. Mostrar la estimación de **PEN 10 800,00**. Marcar consentimiento y estimación. Pulsar **Confirmar estimación y registrar solicitud** y mostrar el número corto de la confirmación.
+2. En la ventana normal, usar **Acceso al equipo** al pie de la página. Ingresar como **Ensayo admin**. En la barra lateral están **Categorías**, **Proyectos**, **Servicios** y **Tarifas**. Entrar en **Gestión comercial → Abrir expediente** del número recién registrado.
+3. Seleccionar **Ensayo admin** como responsable, indicar motivo y pulsar **Confirmar asignación**. Indicar motivo e **Iniciar evaluación**. En **Aprobar con evaluación técnica**, escribir el motivo y la evaluación «Las medidas de la vivienda permiten cotizar el modelo y los planos solicitados». Confirmar.
+4. En **Cotizaciones**, completar alcance «Modelo LOD 300 de la vivienda», entregables «Modelo y planos acotados», exclusiones «Licencias y ejecución de obra», plazo «20 días hábiles», motivo «Primera propuesta tras la evaluación» e importe **10800**. Pulsar **Guardar borrador de cotización → Preparar emisión PDF**. En una tercera terminal ejecutar:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo.ps1 Procesar
+```
+
+5. **Actualizar estado de emisión → Descargar PDF inmutable de esta versión → Volver al expediente**. Abrir **Demostración local del acceso del cliente → Preparar acceso de cliente para demostración**. Clic derecho en **Acceso temporal del cliente → Abrir en ventana de incógnito**. Allí pulsar **Verificar y abrir expediente → Aceptar propuesta vigente** y confirmar. Mostrar la aceptación. Mantener abierta esta sesión para Guyin.
+6. En el editor, abrir `app/Services/ClientResponseService.php`, métodos `respond` y `closeAcceptedRequest`. La respuesta bloquea expediente y cotización, comprueba la versión vigente, el PDF y el vencimiento. Aceptar cierra el expediente y anula versiones pendientes dentro de la misma transacción. Una aceptación repetida conserva el resultado.
+
+## Christian Roque · número público y permiso · 2 min
+
+1. En la ventana interna, **Volver al expediente → Volver a Gestión comercial**. Buscar por el número de Valeria, pulsar **Aplicar filtros → Abrir expediente**. En la ventana del cliente, comparar **Expediente** y **Cotización** con el PDF. El registro público también ofrece **Acceder a mi expediente** con el número precargado.
+2. Abrir `app/Services/ClientAccessService.php::request`. El número busca la clave primaria y el correo debe coincidir para que se prepare un enlace. La ruta interna conserva el código mediante `app/Models/ServiceRequest.php::getRouteKeyName`. Mostrar `app/Policies/ServiceRequestPolicy.php::clientView`, que comprueba expediente, correo y vigencia del permiso.
+3. Mostrar `$table->id()` en `database/migrations/2026_11_11_180000_create_commercial_tables.php` y `database/migrations/2026_11_25_220000_create_deliverables.php`. Cada tabla ya tiene una clave primaria autoincremental y única. Un expediente y una cotización pueden compartir el mismo número porque son tipos distintos. Los PDF ya emitidos conservan su contenido original.
+
+## Alejandro Nolasco · del expediente a la versión 1 · 2 min
+
+1. En el expediente aceptado, **Entregables → Preparar entregable**. Elegir la cotización aceptada. Título «Distribución de vivienda», descripción «Primera distribución para revisar las medidas». Adjuntar `docs/tercera-presentacion/archivos/entrega-version-1.pdf`. Pulsar **Guardar borrador**. Guyin actualiza su expediente y muestra que el documento aún está oculto.
+2. **Volver al expediente → Ver detalle de la versión 1**. El enlace sitúa el navegador en esa versión. Pulsar **Siguiente paso → Enviar a revisión**. Confirmar y volver al expediente.
+3. Abrir `routes/web.php` y buscar `deliverables.send`. Seguir la ruta a `app/Http/Controllers/Commercial/DeliverableController.php::send`, que recibe `app/Http/Requests/Commercial/SendDeliverableRequest.php` y llama a `app/Services/DeliverableWorkflowService.php::send`. El servicio comprueba la versión bajo bloqueo, verifica el archivo y registra el envío. Guyin ya puede abrir v1.
+
+## Guyin Palacios · observación, versión 2 y conformidad · 3 min
+
+1. En incógnito, actualizar y pulsar **Entregables → Ver detalle de la versión 1 → Descargar**. Abrir **Observar esta versión**. Pulsar **Observar** con el comentario vacío para mostrar la validación. Escribir «Aclarar las medidas del dormitorio en el plano» y pulsar **Observar**.
+2. En la ventana interna, actualizar el expediente y pulsar **Consultar observaciones y preparar revisión**. Poner título «Distribución ajustada», describir las medidas corregidas y adjuntar `docs/tercera-presentacion/archivos/entrega-version-2.pdf`. **Guardar borrador → Enviar a revisión**.
+3. En incógnito, actualizar, abrir **Ver detalle de la versión 2**, revisar el PDF, marcar **Revisé la versión 2**, pulsar **Dar conformidad** y confirmar. Mostrar **Conforme**, la observación y el archivo descargable de v1. En la ventana interna, **Volver al expediente** muestra el cierre comercial por aceptación.
+4. Abrir `app/Http/Requests/Client/DeliverableResponseRequest.php::rules` y `app/Services/DeliverableWorkflowService.php::respond`. La observación exige comentario y la conformidad exige confirmación. La decisión queda ligada a la versión enviada y al acceso verificado del cliente. La actualización afecta al entregable y a su versión.
+
+## Repetir la comprobación
+
+Con **Base** y **Servir** activos, el siguiente comando recorre los botones en Chrome con sesiones independientes. Cada ejecución registra una nueva solicitud ficticia y conserva las anteriores. El expediente aceptado que imprime **Preparar** permite ensayar el segundo tramo por separado.
+
+```powershell
+node tools/preview/ensayo-final.mjs
+```
+
+Las pruebas de bloqueos y reintentos usan bases adicionales de ensayo en la misma instancia. La suite de Laravel usa SQLite en memoria según `tests/TestCase.php`.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo.ps1 Concurrencia
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". .\tools\use-php.ps1; php artisan test --compact"
+npm.cmd run build
+```
+
+## Acta del ensayo · 2 de diciembre de 2026
+
+| Verificación ejecutada | Resultado observado |
 |---|---|
-| 0–1 | Home, páginas informativas, acceso y perfil breves. |
-| 1–4 | Como admin, exponer PROYECTOS y TARIFAS: listado, alta, consulta y edición; desactivar/reactivar con motivo y mostrar auditoría. Editar una tarifa publicada crea borrador y conserva la vigente. Categorías y servicios quedan disponibles como catálogos de apoyo. |
-| 4–7 | Cotizador 80 m² / LOD 300, solicitud con PDF y asignación. Gestor evalúa y observa; cliente verifica acceso y corrige; gestor aprueba con evaluación técnica. |
-| 7–9 | Crear y emitir v1 con worker real, descargar PDF; crear v2 conservando v1 hasta su emisión. Mostrar estados y versiones. |
-| 9–10 | Cliente acepta la propuesta vigente; mostrar cierre e historial. |
-| 10–12 | Gestor recibe 403 en CRUD; explicar rutas, Policies, relaciones, transacciones y cola. Reservar este tramo para preguntas a los integrantes. |
-
-Si se necesita evitar la espera del scheduler, ejecutar `php artisan commercial:recover`
-con worker activo. Mantener el procesamiento en cola durante el ensayo;
-si el worker está detenido, iniciarlo antes de continuar.
-No anunciar PDF listo mientras la pantalla siga preparando o failed.
-
-## Tres escenarios reproducibles
-
-1. **80 m² → propuesta aceptada.** Introducir manualmente nombre “Cliente ficticio
-   de exposición”, correo que el operador pueda verificar (o `cliente@example.test`
-   con transporte log local), teléfono `999000123`, Lima, servicio Modelado BIM,
-   Vivienda, 80, LOD_300, descripción ficticia y consentimiento. Confirmar la
-   estimación y adjuntar PDF; con tarifa vigente 100 y factor 1.350 debe dar
-   PEN 10800.00. Asignar, observar, corregir y aprobar; v1: importe 10800.00,
-   v2: 11800.00 con justificación de alcance, entregables, exclusiones y plazo
-   “20 días hábiles”. Dar motivo de versión, emitir y aceptar como cliente.
-   Los 11800.00 son un importe oficial ficticio, distinto del ejemplo tarifario
-   110 × 80 × 1.35 = 11880.00.
-2. **501 m² → evaluación personalizada.** Abrir otro formulario y usar los mismos
-   datos ficticios con área 501. La estimación debe ser nula con motivo, nunca
-   cero; registrar, asignar e iniciar evaluación. Mostrar rechazo con motivo
-   “El alcance requiere información técnica adicional”, o evaluar/aprobar y
-   justificar un importe manual; no saltar la evaluación técnica.
-3. **Gestor → CRUD = 403.** Con sesión de gestor, escribir `/admin/categorias`,
-   `/admin/proyectos`, `/admin/servicios` y `/admin/tarifas`. Deben responder 403;
-   `/gestion` funciona y solo muestra sus expedientes y la bandeja mínima.
-   Un visitante recibe redirección al ingreso; ese caso no demuestra el 403
-   de gestor. Otro gestor tampoco descarga el adjunto del expediente ajeno.
-
-Introducir nombres de categoría/proyecto con un sufijo nuevo y una portada propia;
-no editar datos históricos para montar el ensayo. Desactivar/reactivar con motivo.
-Una categoría con proyecto activo debe bloquearse mostrando su dependencia.
-Para una tarifa nueva, crear borrador y activarlo conscientemente: no alterar
-la vigente de trabajo solo para obtener una captura. No hay borrados de negocio.
-
-## Código que debemos explicar
-
-- **Rutas y roles:** `routes/web.php` declara las cuatro rutas administrativas,
-  gestión y acceso del cliente; `routes/api.php` declara el cálculo. El alias
-  de `EnsureUserHasRole` y `EnsureActiveUser` se registra en `bootstrap/app.php`;
-  `app/Policies/CatalogPolicy.php` y `ServiceRequestPolicy.php` autorizan cada recurso.
-- **Validación CRUD:** `app/Http/Requests/Admin/CatalogRequest.php` valida según
-  módulo, estado, motivo y lock_version; `app/Rules/ProjectImage.php` verifica
-  el contenido de la portada. `app/Http/Controllers/Admin/CatalogController.php`
-  entrega los datos validados a `app/Services/CatalogWorkflowService.php`.
-- **Proyecto y categoría:** `app/Models/Project.php::projectCategory()` usa
-  belongsTo y `app/Models/Category.php::projects()` usa hasMany por category_id.
-  `app/Http/Controllers/PublicSite/HomeController.php` consulta proyectos activos
-  con su categoría y servicios activos de BD; no construye proyectos ficticios.
-- **Decimal e historia:** `app/Services/QuotationCalculatorService.php` calcula
-  con BigDecimal/HalfUp y devuelve nulo con motivo cuando no corresponde estimar.
-  `ServiceRequestService.php`, en esa carpeta, recalcula y guarda snapshots;
-  `CatalogWorkflowService.php` publica versiones sin reescribir precios históricos.
-- **Estados y duplicados:** `app/Services/CommercialWorkflowService.php` centraliza
-  transiciones y asignaciones bajo bloqueo; `ClientRevisionService.php` conserva
-  correcciones y archivos. `ServiceRequestService.php` compara token ligado a
-  sesión y hash del contenido; `DomainLock.php` detecta cambios simultáneos.
-- **Versiones y PDF privado:** `app/Services/IssueQuotationService.php` congela
-  snapshots y persiste la intención durable; `WorkProcessor.php` genera fuera
-  de transacción y comprueba otra vez estados. `QuotationPdfService.php` renderiza
-  `resources/views/commercial/quotation-pdf.blade.php`; las descargas pasan por
-  `app/Http/Controllers/Commercial/QuotationController.php` y `app/Policies/QuotationPolicy.php`.
-- **Cliente y cierre:** `app/Services/ClientAccessService.php` gestiona hash,
-  uso único, caducidad y grant revocable; `ClientResponseService.php` bloquea
-  solicitud/cotización y comprueba versión, autorización y fecha. El controlador
-  `app/Http/Controllers/Client/DossierController.php` solo muestra su expediente.
-- **Durabilidad y auditoría:** `app/Jobs/ProcessWorkIntent.php` procesa intenciones;
-  `app/Console/Commands/RecoverCommercialWork.php` recupera pendientes y leases.
-  `app/Services/AuditService.php` sanea eventos, y la migración
-  `database/migrations/2026_11_12_010000_extend_catalog_and_commercial_workflow.php`
-  crea triggers append-only y migra cotizaciones v1 conservando sus identificadores.
-
-## Preguntas probables
-
-| Pregunta | Respuesta basada en el código |
-|---|---|
-| ¿Ocultar enlaces protege? | No: middleware, Form Requests y Policies deniegan URL directa y registros ajenos. |
-| ¿Se manipula el importe desde el navegador? | El servidor recalcula; si cambió la estimación exige confirmación con 409. El importe oficial se establece tras evaluación y justifica diferencias. |
-| ¿Cambiar tarifa cambia una solicitud anterior? | No: conserva snapshots y cada cotización sus datos congelados. La publicada se revisa creando versión. |
-| ¿Qué hace un doble clic? | Igual token/contenido recupera la solicitud; contenido diferente devuelve 409. El borrador pendiente es único por expediente bajo bloqueo. |
-| ¿Dos gestores toman la misma solicitud? | Solo uno; se probó con procesos independientes en MariaDB aislada, no solo SQLite. |
-| ¿Qué ocurre si falla el PDF? | La misma versión queda preparando/failed; una intención durable permite reintentar. La v1 sigue vigente hasta completar v2. |
-| ¿Y si aceptan v1 mientras se genera v2? | Se vuelve a comprobar bajo bloqueo: o se acepta v1 y v2 se anula, o v2 sustituye y responder v1 devuelve 409. Ambos órdenes se probaron. |
-| ¿Si no corre scheduler se acepta una vencida? | No: la respuesta exige now < expires_at. Los nuevos plazos son 15 días exactos UTC presentados en Lima. |
-| ¿El código SOL abre el expediente? | No: se necesita enlace de un uso al correo y grant temporal; solo muestra historial público del expediente propio. |
-| ¿Es firma digital o correo entregado? | No es firma certificada. log significa simulación; sent tampoco garantiza entrega en bandeja ni SMTP exactamente una vez. |
-| ¿Se borran proyectos o portadas? | Se desactivan registros; archivos históricos y versiones emitidas se conservan. |
-| ¿La tasa cuenta versiones como clientes? | No: el denominador son solicitudes distintas cuya primera emisión pertenece al período elegido. |
-
-## Capturas de cada integrante
-
-Con URL visible y datos ficticios: Home; los cuatro catálogos y sus estados;
-solicitud registrada; asignación/evaluación e historial; corrección y archivos
-conservados; cotización v1/v2 y PDF; expediente aceptado/cerrado; 403 del gestor;
-repositorio https://github.com/ROL4Ndev/ARAT-STUDIO. No capturar enlaces con
-tokens, contraseñas, .env ni logs. Al preparar esta guía, el remoto podía diferir
-del trabajo local; en esa entrega no se hizo git add, commit ni push.
-
-## Límites que deben decirse
-
-Correo local en log: no se entregó correo real ni se contactó al estudio.
-Adjuntos hasta 50 MiB; se verificaron 49 MiB admitidos y 51 MiB rechazados.
-En PHP integrado 8.5.12, 65 MiB produce advertencia de arranque con HTTP 200
-antes de Laravel, sin registro; no presentarlo como 413 solucionado.
-No se probó producción, SMTP real, Safari/Firefox ni dispositivos físicos.
-El PDF usa marca textual ARAT STUDIO y fuente DejaVu para Unicode, sin logo
-gráfico; la web mantiene Kodchasan/Arial. La matriz contra el Informe Integral está en [REVISION_INFORME_INTEGRAL.md](REVISION_INFORME_INTEGRAL.md).
-Resultados exactos y alcance de las
-pruebas constan en [VERIFICACION_ENTREGA.md](VERIFICACION_ENTREGA.md).
-El orden de capturas exigido por PCAL-S13 y los pendientes del documento están
-en [CHECKLIST_CAPTURAS_CANVAS.md](CHECKLIST_CAPTURAS_CANVAS.md).
+| Chrome y MariaDB 10.4.32 en `arat_ensayo_final` | Expediente **18** cerrado por aceptación de la cotización **11**. Entregable **6**, v1 observada con su comentario y v2 conforme. El cierre también se confirmó por SQL. |
+| Navegación y archivos | Se abrieron los cuatro catálogos, el expediente filtrado por número y ambas versiones mediante enlaces. Los dos PDF descargados coincidieron byte por byte con sus originales. |
+| Validaciones y permisos | El cliente solo vio versiones enviadas. La observación vacía mostró el mensaje del servidor. El gestor ajeno recibió 403 al pedir el expediente y el archivo. |
+| Preparación repetida | 15 solicitudes del lote, 15 escenarios distintos y 3 entregables preparados. El expediente de reserva en esta base es el **10**. |
+| Laravel y concurrencia | 133 pruebas aprobadas, 1412 aserciones. Pasaron las 10 comprobaciones concurrentes comerciales y las 6 documentales en MariaDB. Se verificaron el código anterior de acceso, el enlace al PDF y la presentación numérica de un evento histórico. |
+| Frontend y alcance | Vite compiló correctamente. Ambos recorridos locales se completaron. El correo se simuló con el transporte `array`. |

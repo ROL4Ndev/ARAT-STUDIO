@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-PE">
 <head>
-    <meta charset="UTF-8"><title>{{ $quotation->code }}</title>
+    <meta charset="UTF-8"><title>Cotización {{ $quotation->id }}</title>
     <style>
         @page { margin: 38px 44px 72px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; line-height: 1.65; color: #2e2f36; }
@@ -29,7 +29,7 @@
         <td style="text-align:right"><img src="{{ $logo }}" alt="ARAT STUDIO"></td>
     </tr></table>
     <h1>Cotización oficial</h1>
-    <p class="reference">{{ $quotation->code }} · versión {{ $quotation->version }}<br>Solicitud {{ $quotation->client_snapshot['request_code'] }} · revisión conservada</p>
+    <p class="reference">Cotización {{ $quotation->id }} · versión {{ $quotation->version }}<br>Solicitud {{ $quotation->service_request_id }} · revisión conservada</p>
     <table class="parties"><tr>
         <td><span class="muted">PREPARADA PARA</span><br><strong>{{ $quotation->client_snapshot['name'] }}</strong><br>{{ $quotation->client_snapshot['email'] }}<br>{{ $quotation->client_snapshot['phone'] }} · {{ $quotation->client_snapshot['city'] }}</td>
         <td><span class="muted">SERVICIO</span><br><strong>{{ $quotation->client_snapshot['service'] }}</strong><br>{{ $quotation->client_snapshot['project_type'] }}<br>Emisión {{ $quotation->issued_at->timezone('America/Lima')->format('d/m/Y H:i:s') }}<br>Vencimiento {{ $quotation->expires_at->timezone('America/Lima')->format('d/m/Y H:i:s') }}<br><span class="muted">Hora de Lima · vigencia de 15 días exactos</span></td>

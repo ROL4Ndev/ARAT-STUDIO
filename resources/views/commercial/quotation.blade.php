@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Cotización '.$quotation->code.' | ARAT STUDIO')
+@section('title', 'Cotización '.$quotation->id.' | ARAT STUDIO')
 
 @section('content')
     @php($isCurrent = $quotation->serviceRequest->current_quotation_id === $quotation->id)
     <section class="workspace-view" aria-labelledby="quotation-title">
         <header class="workspace-hero">
             <div class="container">
-                <h1 id="quotation-title">{{ $quotation->code }}</h1>
+                <h1 id="quotation-title">Cotización {{ $quotation->id }}</h1>
                 <p>
                     Versión {{ $quotation->version }}
                     · @include('shared.status-label', ['value' => $quotation->status])

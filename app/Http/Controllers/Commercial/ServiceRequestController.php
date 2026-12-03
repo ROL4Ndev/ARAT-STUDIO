@@ -44,7 +44,7 @@ class ServiceRequestController extends Controller
 
     private function unassignedQueue(array $filters)
     {
-        $queue = ServiceRequest::select(['code', 'service', 'project_type', 'created_at', 'status', 'lock_version'])
+        $queue = ServiceRequest::select(['id', 'code', 'service', 'project_type', 'created_at', 'status', 'lock_version'])
             ->whereNull('assigned_to')->whereIn('status', ['pendiente', 'evaluacion', 'observada', 'aprobado']);
 
         return $this->filterRequests($queue, $filters, minimal: true)->oldest('created_at')->oldest('id')->paginate(10, ['*'], 'queue_page')->withQueryString();
@@ -67,6 +67,9 @@ class ServiceRequestController extends Controller
             ->when($data['to'] ?? null, fn ($q, $value) => $q->where('created_at', '<=', $value.' 23:59:59'))
             ->when($data['search'] ?? null, fn ($q, $value) => $q->where(function ($search) use ($value, $minimal) {
                 $search->where('code', 'like', '%'.$value.'%');
+                if (ctype_digit($value)) {
+                    $search->orWhere('id', $value);
+                }
                 if (! $minimal) {
                     $search->orWhere('client_name', 'like', '%'.$value.'%')->orWhere('client_email', 'like', '%'.$value.'%');
                 }
@@ -76,7 +79,7 @@ class ServiceRequestController extends Controller
     public function show(ServiceRequest $serviceRequest)
     {
         Gate::authorize('view', $serviceRequest);
-        $serviceRequest->load(['deliverables.latestVersion', 'deliverables.quotation']);
+        $serviceRequest->load(['deliverables.latestVersion', 'deliverables.versions:id,deliverable_id,number']);
         $serviceRequest->load(['assignee', 'currentRevision', 'currentQuotation', 'files', 'quotations' => fn ($q) => $q->orderByDesc('version'), 'histories' => fn ($q) => $q->orderBy('id'), 'histories.user', 'evaluations.user']);
         $responsibles = User::where('is_active', true)->whereIn('role', ['admin', 'gestor'])->orderBy('name')->get();
         $notices = NotificationRecord::with('deliveries')->where(function ($q) use ($serviceRequest) {

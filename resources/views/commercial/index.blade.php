@@ -33,7 +33,7 @@
 
                     <form method="GET" class="row g-3 mb-4" aria-label="Filtros de expedientes">
                         <div class="col-md-4">
-                            <label for="search" class="form-label">Código, nombre o correo</label>
+                            <label for="search" class="form-label">Número, nombre o correo</label>
                             <input id="search" name="search" class="form-control" maxlength="150" value="{{ request('search') }}">
                         </div>
                         <div class="col-md-2">
@@ -78,7 +78,7 @@
                         <table class="table align-middle">
                             <thead>
                                 <tr>
-                                    <th scope="col">Código</th>
+                                    <th scope="col">Expediente</th>
                                     <th scope="col">Cliente</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col">Responsable</th>
@@ -89,12 +89,12 @@
                                 @forelse ($requests as $requestItem)
                                     <tr>
                                         <th scope="row">
-                                            <a href="{{ route('commercial.requests.show', $requestItem) }}">Abrir expediente {{ $requestItem->code }}</a>
+                                            <a href="{{ route('commercial.requests.show', $requestItem) }}">Abrir expediente {{ $requestItem->id }}</a>
                                         </th>
                                         <td>{{ $requestItem->client_name }}<br><span class="text-break">{{ $requestItem->client_email }}</span></td>
                                         <td>@include('shared.status-label', ['value' => $requestItem->status])</td>
                                         <td>{{ $requestItem->assignee?->name ?? 'Sin asignar' }}</td>
-                                        <td>{{ $requestItem->currentQuotation?->code ?? 'Sin cotización vigente' }}</td>
+                                        <td>{{ $requestItem->currentQuotation ? 'Cotización '.$requestItem->currentQuotation->id : 'Sin cotización vigente' }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="5">No hay expedientes visibles con estos filtros.</td></tr>
@@ -112,7 +112,7 @@
                         @forelse ($unassigned as $unassignedRequest)
                             <li class="border-top py-3">
                                 <p>
-                                    <strong>{{ $unassignedRequest->code }}</strong>
+                                    <strong>Expediente {{ $unassignedRequest->id }}</strong>
                                     · {{ $unassignedRequest->service }}
                                     · {{ $unassignedRequest->project_type }}
                                     · @include('shared.status-label', ['value' => $unassignedRequest->status])
@@ -144,7 +144,7 @@
                     <ol class="history-timeline">
                         @forelse ($histories as $history)
                             <li>
-                                <a href="{{ route('commercial.requests.show', $history->serviceRequest) }}">{{ $history->serviceRequest->code }}</a>
+                                <a href="{{ route('commercial.requests.show', $history->serviceRequest) }}">Expediente {{ $history->serviceRequest->id }}</a>
                                 · {{ $history->created_at->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima)
                                 · @include('shared.activity-label', ['value' => $history->action]) · {{ $history->observation }}
                             </li>

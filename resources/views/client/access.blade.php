@@ -8,13 +8,13 @@
             <div class="account-card">
                 <p class="section-label">Acceso de cliente</p>
                 <h1 id="access-title">Acceder a mi expediente</h1>
-                <p>Ingresa tu código y el correo de tu solicitud para recibir un enlace de acceso.</p>
+                <p>Ingresa el número de expediente y el correo de tu solicitud para recibir un enlace de acceso.</p>
                 @include('shared.errors')
 
                 <form action="{{ route('client.access.request') }}" method="POST" class="account-form">
                     @csrf
                     <div class="account-form__field">
-                        <label for="code" class="form-label">Código de solicitud</label>
+                        <label for="code" class="form-label">Número de expediente</label>
                         <input
                             id="code"
                             name="code"
@@ -22,7 +22,7 @@
                             required
                             maxlength="40"
                             autocomplete="off"
-                            value="{{ old('code') }}"
+                            value="{{ old('code', request()->integer('numero') ?: '') }}"
                             @error('code') aria-invalid="true" aria-describedby="code-error" @enderror
                         >
                         @error('code')

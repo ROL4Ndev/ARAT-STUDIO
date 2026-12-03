@@ -6,6 +6,7 @@ use App\Exceptions\EstimateChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PublicSite\StoreServiceRequest;
 use App\Models\OfferedService;
+use App\Models\ServiceRequest;
 use App\Services\ClientAccessService;
 use App\Services\ServiceRequestService;
 use Illuminate\Http\Request;
@@ -57,6 +58,8 @@ class ServiceRequestController extends Controller
     {
         abort_unless($request->session()->has('project_confirmation'), 404);
 
-        return response()->view('service-requests.confirmation', ['code' => $request->session()->get('project_confirmation')])->header('Cache-Control', 'private, no-store');
+        $number = ServiceRequest::where('code', $request->session()->get('project_confirmation'))->firstOrFail(['id'])->id;
+
+        return response()->view('service-requests.confirmation', compact('number'))->header('Cache-Control', 'private, no-store');
     }
 }

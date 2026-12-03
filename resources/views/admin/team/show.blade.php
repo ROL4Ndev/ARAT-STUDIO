@@ -25,7 +25,7 @@
                     @forelse($requests as $item)
                         <tr>
                             <td>
-                                <a href="{{ route('commercial.requests.show', $item) }}">{{ $item->code }}</a>
+                                <a href="{{ route('commercial.requests.show', $item) }}">Expediente {{ $item->id }}</a>
                             </td>
                             <td>{{ $item->service }}</td>
                             <td>

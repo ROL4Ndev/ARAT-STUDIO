@@ -206,7 +206,7 @@ class FinalReviewTest extends TestCase
         $notice = NotificationRecord::where('kind', 'corrected')->where('resource_id', $r->current_revision_id)->firstOrFail();
         $intent = WorkIntent::where('key', 'notification:'.$notice->id)->firstOrFail();
         app(WorkProcessor::class)->run($intent->id);
-        Mail::assertSent(CommercialNotice::class, fn ($mail) => $mail->heading === 'Corrección recibida del expediente '.$r->code);
+        Mail::assertSent(CommercialNotice::class, fn ($mail) => $mail->heading === 'Corrección recibida del expediente '.$r->id);
     }
 
     public function test_staff_correction_requires_evidence_and_never_impersonates_the_client(): void

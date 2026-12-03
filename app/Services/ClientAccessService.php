@@ -18,7 +18,8 @@ class ClientAccessService
 
     public function request(string $code, string $email): void
     {
-        $r = ServiceRequest::where('code', $code)->where('client_email', $email)->first();
+        $field = ctype_digit($code) ? 'id' : 'code';
+        $r = ServiceRequest::where($field, $code)->where('client_email', $email)->first();
         if (! $r) {
             return;
         }

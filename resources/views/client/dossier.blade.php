@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mi expediente '.$dossier->code.' | ARAT STUDIO')
+@section('title', 'Mi expediente '.$dossier->id.' | ARAT STUDIO')
 
 @section('content')
     <section class="workspace-view" aria-labelledby="dossier-title">
@@ -8,7 +8,7 @@
             <div class="container">
                 <p class="section-label">Área del cliente</p>
                 <h1 id="dossier-title">Tu proyecto, paso a paso.</h1>
-                <p class="text-break">Expediente {{ $dossier->code }}</p>
+                <p class="text-break">Expediente {{ $dossier->id }}</p>
                 <p>
                     Estado: @include('shared.status-label', ['value' => $dossier->status])
                     · Acceso válido hasta {{ $grant->expires_at->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima).
@@ -98,7 +98,7 @@
                             @include('client.quotation-card')
                         @else
                             <details class="secondary-details">
-                                <summary>Versión anterior {{ $quotation->version }} · {{ $quotation->code }}</summary>
+                                <summary>Versión anterior {{ $quotation->version }} · Cotización {{ $quotation->id }}</summary>
                                 @include('client.quotation-card')
                             </details>
                         @endif
@@ -115,7 +115,7 @@
                         @forelse ($dossier->histories as $history)
                             <li>
                                 <time datetime="{{ $history->created_at->toIso8601String() }}">{{ $history->created_at->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima)</time>
-                                · {{ $history->observation }}
+                                · {{ $dossier->displayQuotationReferences($history->observation) }}
                             </li>
                         @empty
                             <li>No hay eventos públicos registrados.</li>

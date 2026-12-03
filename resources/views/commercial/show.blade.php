@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Solicitud '.$serviceRequest->code.' | ARAT STUDIO')
+@section('title', 'Expediente '.$serviceRequest->id.' | ARAT STUDIO')
 
 @section('content')
     <section class="workspace-view" aria-labelledby="request-code">
         <header class="workspace-hero">
             <div class="container">
                 <a href="{{ route('management.dashboard') }}">Volver a Gestión comercial</a>
-                <h1 id="request-code">{{ $serviceRequest->code }}</h1>
+                <h1 id="request-code">Expediente {{ $serviceRequest->id }}</h1>
                 <p>
                     @include('shared.status-label', ['value' => $serviceRequest->status])
                     · Servicio: {{ $serviceRequest->service }}
@@ -32,8 +32,8 @@
                 <section class="workspace-card mb-4" id="resumen" aria-labelledby="summary-title">
                     <h2 id="summary-title">Resumen</h2>
                     <dl class="row">
-                        <dt class="col-md-3">Código</dt>
-                        <dd class="col-md-9">{{ $serviceRequest->code }}</dd>
+                        <dt class="col-md-3">Número de expediente</dt>
+                        <dd class="col-md-9">{{ $serviceRequest->id }}</dd>
                         <dt class="col-md-3">Estado</dt>
                         <dd class="col-md-9">@include('shared.status-label', ['value' => $serviceRequest->status])</dd>
                         <dt class="col-md-3">Servicio histórico</dt>
@@ -251,7 +251,7 @@
                     </ul>
                     @if ($serviceRequest->closed_at)
                         <h3>Resultado de cierre</h3>
-                        <p>{{ $serviceRequest->closed_at->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima) · {{ $serviceRequest->closure_reason }}</p>
+                        <p>{{ $serviceRequest->closed_at->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima) · {{ $serviceRequest->displayQuotationReferences($serviceRequest->closure_reason) }}</p>
                     @endif
                 </section>
 
@@ -265,7 +265,7 @@
                                 · @include('shared.activity-label', ['value' => $history->action])
                                 · @include('shared.status-label', ['value' => $history->previous_status ?? 'Inicio'])
                                 → @include('shared.status-label', ['value' => $history->new_status])
-                                · {{ $history->observation }}
+                                · {{ $serviceRequest->displayQuotationReferences($history->observation) }}
                                 · <strong>{{ $history->is_public ? 'Visible para el cliente' : 'Nota interna' }}</strong>
                             </li>
                         @empty

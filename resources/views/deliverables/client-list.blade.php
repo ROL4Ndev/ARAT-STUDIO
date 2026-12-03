@@ -3,11 +3,17 @@
     <p>Descarga los documentos enviados por el estudio. Cada versión conserva su archivo y tu respuesta.</p>
     @forelse ($deliverables as $deliverable)
         <article class="border-top pt-4 mt-4" aria-labelledby="delivery-{{ $deliverable->code }}">
-            <h3 id="delivery-{{ $deliverable->code }}">{{ $deliverable->versions->first()->title }}</h3>
-            <p>@include('shared.status-label', ['value' => $deliverable->status]) · Cotización {{ $deliverable->quotation->code }}</p>
+            <h3 id="delivery-{{ $deliverable->code }}">Entregable {{ $deliverable->id }} · {{ $deliverable->versions->first()->title }}</h3>
+            <p>@include('shared.status-label', ['value' => $deliverable->status]) · Cotización {{ $deliverable->quotation->id }}</p>
+            <ul>
+                @foreach ($deliverable->versions as $published)
+                    <li><a href="#entregable-{{ $deliverable->id }}-v{{ $published->number }}">Ver detalle de la versión {{ $published->number }}</a></li>
+                @endforeach
+            </ul>
             @foreach ($deliverable->versions as $version)
-                <div class="border-top pt-3 mt-3">
+                <div class="border-top pt-3 mt-3" id="entregable-{{ $deliverable->id }}-v{{ $version->number }}">
                     <h4>Versión {{ $version->number }}{{ $loop->first ? ' · última enviada' : ' · conservada' }}</h4>
+                    <p>{{ $version->title }}</p>
                     <p class="long-form-text preserve-lines">{{ $version->description }}</p>
                     <p class="form-text">Enviada el {{ $version->sent_at->timezone('America/Lima')->format('d/m/Y H:i') }} (Lima).</p>
                     <a class="btn btn-outline-dark mb-3" href="{{ route('client.deliverables.download', [$deliverable, $version->number]) }}">Descargar {{ $version->original_name }} · versión {{ $version->number }}</a>
@@ -43,6 +49,7 @@
                     @endif
                 </div>
             @endforeach
+            <a href="#dossier-title">Volver al resumen del expediente</a>
         </article>
     @empty
         <p class="empty-state">Cuando el estudio envíe un documento para revisión podrás descargarlo y responder desde aquí.</p>

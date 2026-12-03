@@ -134,14 +134,7 @@ class DeliverableWorkflowService
 
     public function respond(Deliverable $record, ClientGrant $actor, int $number, array $data): DeliverableVersion
     {
-        Validator::make($data, ['decision' => 'required|in:observado,conforme', 'comment' => 'nullable|string|max:5000', 'lock_version' => 'required|integer|min:0'])->validate();
-        $comment = trim($data['comment'] ?? '') ?: null;
-        if ($data['decision'] === 'observado' && $comment === null) {
-            throw ValidationException::withMessages(['comment' => 'Describe qué debe revisarse en el documento.']);
-        }
-        if ($data['decision'] === 'conforme' && ! filter_var($data['confirmation'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            throw ValidationException::withMessages(['confirmation' => 'Confirma que revisaste esta versión antes de dar conformidad.']);
-        }
+        $comment = $this->reviewComment($data);
 
         return DB::transaction(function () use ($record, $actor, $number, $data, $comment) {
             $request = ServiceRequest::whereKey($record->quotation->service_request_id)->lockForUpdate()->firstOrFail();
@@ -175,6 +168,20 @@ class DeliverableWorkflowService
         Gate::forUser($user)->authorize('operate', $request);
 
         return [$request, $user];
+    }
+
+    private function reviewComment(array $data): ?string
+    {
+        Validator::make($data, ['decision' => 'required|in:observado,conforme', 'comment' => 'nullable|string|max:5000', 'lock_version' => 'required|integer|min:0'])->validate();
+        $comment = trim($data['comment'] ?? '') ?: null;
+        if ($data['decision'] === 'observado' && $comment === null) {
+            throw ValidationException::withMessages(['comment' => 'Describe qué debe revisarse en el documento.']);
+        }
+        if ($data['decision'] === 'conforme' && ! filter_var($data['confirmation'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            throw ValidationException::withMessages(['confirmation' => 'Confirma que revisaste esta versión antes de dar conformidad.']);
+        }
+
+        return $comment;
     }
 
     private function locked(Deliverable $record): Deliverable

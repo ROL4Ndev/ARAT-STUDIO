@@ -42,7 +42,11 @@ class CatalogController extends Controller
         [$label,$class] = CatalogRegistry::get($kind);
         $data = $request->validated();
         $query = $class::query();
-        $field = $kind === 'projects' ? 'title' : ($kind === 'tariffs' ? 'lod_level' : 'name');
+        $field = match ($kind) {
+            'projects' => 'title',
+            'tariffs' => 'lod_level',
+            default => 'name',
+        };
         $query->when($data['q'] ?? null, fn ($q, $s) => $q->where($field, 'like', '%'.$s.'%'));
         if (isset($data['active'])) {
             $query->where('is_active', $data['active']);
@@ -66,9 +70,7 @@ class CatalogController extends Controller
 
     public function create(Request $request)
     {
-        $context = $this->context($request);
-
-        return view('admin.catalog.form', $context + ['categories' => $context['kind'] === 'projects' ? Category::where('is_active', true)->orderBy('name')->get() : collect()]);
+        return $this->form($this->context($request));
     }
 
     public function show(Request $request, $record)
@@ -220,9 +222,19 @@ class CatalogController extends Controller
 
     public function edit(Request $request, $record)
     {
-        $context = $this->context($request, $record);
+        return $this->form($this->context($request, $record));
+    }
 
-        return view('admin.catalog.form', $context + ['categories' => $context['kind'] === 'projects' ? Category::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $context['item']->category_id))->orderBy('name')->get() : collect()]);
+    private function form(array $context)
+    {
+        $categories = collect();
+        if ($context['kind'] === 'projects') {
+            $categories = Category::where('is_active', true)
+                ->orWhere('id', $context['item']->category_id)
+                ->orderBy('name')->get();
+        }
+
+        return view('admin.catalog.form', $context + compact('categories'));
     }
 
     public function store(CatalogRequest $request, CatalogWorkflowService $service)

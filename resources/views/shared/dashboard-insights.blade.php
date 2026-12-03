@@ -101,7 +101,7 @@
             <ul class="request-summary-list">
                 @forelse($overview['attentionRequests'] as $item)
                     <li>
-                        <a href="{{ route('commercial.requests.show', $item) }}">{{ $item->code }}</a>
+                        <a href="{{ route('commercial.requests.show', $item) }}">Expediente {{ $item->id }}</a>
                         <span>{{ $item->service }}</span>
                         @include('shared.status-label', ['value' => $item->status])
                     </li>
@@ -118,7 +118,7 @@
             <ul class="request-summary-list">
                 @forelse($overview['recentRequests'] as $item)
                     <li>
-                        <a href="{{ route('commercial.requests.show', $item) }}">{{ $item->code }}</a>
+                        <a href="{{ route('commercial.requests.show', $item) }}">Expediente {{ $item->id }}</a>
                         <span>{{ $item->created_at->timezone('America/Lima')->format('d/m/Y H:i') }}
                             · Lima</span>
                         @include('shared.status-label', ['value' => $item->status])

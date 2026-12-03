@@ -76,7 +76,7 @@ class PrepareDeliverableDemo extends Command
                 $workflow->respond($d, $this->grant($quote, $access), 1, ['decision' => 'conforme', 'confirmation' => true, 'lock_version' => $d->lock_version]);
                 $d->refresh();
             }
-            $this->line($title.' · '.$d->code.' · '.$d->status.' · versión '.$d->latestVersion->number);
+            $this->line('Expediente '.$quote->service_request_id.' · Entregable '.$d->id.' · '.$title.' · '.$d->status.' · versión '.$d->latestVersion->number);
         }
         $this->info('Escenarios disponibles. Las solicitudes, cotizaciones y archivos anteriores se conservaron; no se procesaron avisos.');
         return self::SUCCESS;

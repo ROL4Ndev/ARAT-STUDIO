@@ -3,10 +3,10 @@
 @section('content')
 <section class="workspace-view" aria-labelledby="delivery-title-heading">
     <header class="workspace-hero"><div class="container">
-        <a href="{{ route('commercial.requests.show', $serviceRequest) }}#entregables">Volver al expediente {{ $serviceRequest->code }}</a>
+        <a href="{{ route('commercial.requests.show', $serviceRequest) }}#entregables">Volver al expediente {{ $serviceRequest->id }}</a>
         <h1 id="delivery-title-heading">{{ $deliverable->latestVersion->title }}</h1>
-        <p>{{ $deliverable->code }} · @include('shared.status-label', ['value' => $deliverable->status])</p>
-        <p>Cotización aceptada {{ $deliverable->quotation->code }} · Responsable: {{ $serviceRequest->assignee?->name ?? 'Sin asignar' }}</p>
+        <p>Entregable {{ $deliverable->id }} · @include('shared.status-label', ['value' => $deliverable->status])</p>
+        <p>Cotización aceptada {{ $deliverable->quotation->id }} · Responsable: {{ $serviceRequest->assignee?->name ?? 'Sin asignar' }}</p>
         <nav class="d-flex flex-wrap gap-3" aria-label="Secciones del entregable">
             <a href="#delivery-action">Siguiente paso</a><a href="#delivery-versions">Versiones y respuestas</a>
             @if(config('app.env') === 'local' && config('client_access.demo_enabled'))
@@ -51,7 +51,7 @@
         <section class="workspace-card" id="delivery-versions" aria-labelledby="delivery-history-title">
             <h2 id="delivery-history-title">Versiones y respuestas</h2>
             @foreach ($deliverable->versions->sortByDesc('number') as $version)
-                <article class="border-top pt-4 mt-4">
+                <article class="border-top pt-4 mt-4" id="version-{{ $version->number }}">
                     <h3>Versión {{ $version->number }} · {{ $version->sent_at ? 'Enviada' : 'Borrador interno' }}</h3>
                     <h4>{{ $version->title }}</h4>
                     <p class="long-form-text preserve-lines">{{ $version->description }}</p>

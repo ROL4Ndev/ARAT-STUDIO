@@ -6,7 +6,7 @@
         @forelse ($serviceRequest->quotations as $quotation)
             @php($isCurrent = $serviceRequest->currentQuotation?->id === $quotation->id && $quotation->status === 'emitida')
             <li class="mb-3">
-                <a href="{{ route('commercial.quotations.show', $quotation) }}">Abrir versión {{ $quotation->version }} · {{ $quotation->code }}</a>
+                <a href="{{ route('commercial.quotations.show', $quotation) }}">Abrir versión {{ $quotation->version }} · Cotización {{ $quotation->id }}</a>
                 · @include('shared.status-label', ['value' => $quotation->status])
                 · PDF: @include('shared.status-label', ['value' => $quotation->pdf_status])
                 · Notificación: @include('shared.status-label', ['value' => $quotation->notification_status])

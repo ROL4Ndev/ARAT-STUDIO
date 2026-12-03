@@ -44,7 +44,7 @@ class DemoClientAccessTest extends TestCase
         $screen = $this->get(route('commercial.requests.demo-access.show', $this->serviceRequest))
             ->assertOk()
             ->assertHeader('Referrer-Policy', 'no-referrer')
-            ->assertSee('Copia este enlace y ábrelo en una ventana de incógnito')
+            ->assertSee('Acceso temporal del cliente')
             ->assertSee('Abrir otra pestaña normal comparte la sesión interna y no sirve.');
         $this->assertStringContainsString('no-store', $screen->headers->get('Cache-Control'));
 
@@ -75,7 +75,7 @@ class DemoClientAccessTest extends TestCase
         $this->post(route('client.access.consume', $raw))->assertRedirect(route('client.dossier'));
         $this->get(route('client.dossier'))
             ->assertOk()
-            ->assertSee($this->serviceRequest->code)
+            ->assertSeeText('Expediente '.$this->serviceRequest->id)->assertDontSeeText($this->serviceRequest->code)
             ->assertDontSee($otherRequest->code);
         $this->assertNotNull($token->fresh()->consumed_at);
         $this->post(route('client.access.consume', $raw))->assertForbidden();

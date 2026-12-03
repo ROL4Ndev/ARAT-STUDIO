@@ -56,10 +56,11 @@ if (($argv[1] ?? '') === '--worker') {
     exit;
 }
 if (($argv[1] ?? '') !== '--run') { echo 'Usa --run para una base nueva y aislada.'.PHP_EOL; exit(1); }
-deliveryCheck(app()->environment('local') && DB::connection()->getDatabaseName() === 'arat_studios', 'Origen local inesperado.');
+deliveryCheck(app()->environment('local') && in_array(DB::selectOne('SELECT DATABASE() AS db')->db, ['arat_studios', 'arat_ensayo_final'], true), 'Origen local inesperado.');
 $database = 'arat_delivery_concurrency_'.gmdate('Ymd_His');
 DB::statement('CREATE DATABASE `'.$database.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 deliveryDatabase($database);
+deliveryCheck(DB::selectOne('SELECT DATABASE() AS db')->db === $database, 'Base aislada inesperada.');
 Artisan::call('migrate', ['--force' => true]);
 $fixtures = new class {
     use CommercialFixtures;
@@ -141,5 +142,5 @@ deliveryCheck($requestBefore === $request->fresh()->getRawOriginal() && $quoteBe
 $report = ['database' => $database, 'status' => 'passed', 'checks' => $results, 'commercial_closure_unchanged' => true,
     'versions' => DeliverableVersion::count()];
 if (! is_dir(base_path('docs/tercera-presentacion'))) mkdir(base_path('docs/tercera-presentacion'), 0755, true);
-file_put_contents(base_path('docs/tercera-presentacion/concurrency.json'), json_encode($report, JSON_PRETTY_PRINT));
+file_put_contents(storage_path('framework/testing/deliverable-concurrency.json'), json_encode($report, JSON_PRETTY_PRINT));
 echo json_encode(['status' => 'passed', 'checks' => array_keys($results), 'database' => $database]).PHP_EOL;
